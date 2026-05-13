@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Puter AI Hub — All-in-One AI Platform</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        /* ═══════════════════════════════════════════
+           PUTER AI HUB – DESIGN SYSTEM
+           ═══════════════════════════════════════════ */
+        :root {
+            --bg: #0b0f15;
+            --surface: #141920;
+            --surface2: #1a1f2b;
+            --border: #252b36;
+            --text: #e0e4ec;
+            --text2: #8b93a4;
+            --accent: #4f8fff;
+            --accent2: #7c5cfc;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --orange: #f39c12;
+            --yellow: #f1c40f;
+            --radius: 14px;
+            --shadow: 0 8px 32px rgba(0,0,0,.35);
+            --glass: rgba(20,25,32,.85);
+            --glass-border: rgba(255,255,255,.06);
+            --transition: .25s cubic-bezier(.4,0,.2,1);
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            background:var(--bg);
+            color:var(--text);
+            font-family:'Inter',system-ui,-apple-system,sans-serif;
+            display:flex;
+            height:100vh;
+            overflow:hidden;
+            letter-spacing:-0.01em;
+        }
+
+        /* ── SIDEBAR ─────────────────────── */
+        .sidebar{
+            width:280px;min-width:280px;
+            background:var(--surface);
+            border-right:1px solid var(--border);
+            display:flex;flex-direction:column;
+            padding:16px 12px;gap:4px;
+            z-index:10;overflow-y:auto;
+        }
+        .sidebar .logo{
+            font-size:1.35rem;font-weight:700;
+            background:linear-gradient(135deg,var(--accent),var(--accent2));
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+            padding:8px 12px 16px;text-align:center;
+        }
+        .sidebar .nav-btn{
+            display:flex;align-items:center;gap:10px;
+            padding:10px 14px;border-radius:10px;
+            cursor:pointer;border:none;
+            background:transparent;color:var(--text2);
+            font-size:0.88rem;transition:var(--transition);
+            font-weight:500;width:100%;text-align:left;
+        }
+        .sidebar .nav-btn:hover{background:var(--surface2);color:var(--text)}
+        .sidebar .nav-btn.active{
+            background:linear-gradient(135deg,var(--accent),var(--accent2));
+            color:#fff;box-shadow:0 4px 16px rgba(79,143,255,.3);
+        }
+        .sidebar .nav-btn svg{width:18px;height:18px;flex-shrink:0}
+        .sidebar .section-label{
+            font-size:0.7rem;color:var(--text2);
+            text-transform:uppercase;letter-spacing:0.08em;
+            padding:12px 14px 4px;
+        }
+        .sidebar .model-selector{
+            margin-top:auto;display:flex;flex-direction:column;gap:6px;
+            padding-top:12px;border-top:1px solid var(--border);
+        }
+        .sidebar .model-selector label{
+            font-size:0.72rem;color:var(--text2);
+            text-transform:uppercase;letter-spacing:0.05em;
+        }
+        .sidebar select,.sidebar .dynamic-select{
+            background:var(--surface2);color:var(--text);
+            border:1px solid var(--border);border-radius:8px;
+            padding:8px 10px;font-size:0.82rem;cursor:pointer;outline:none;
+            width:100%;
+        }
+        .sidebar select:focus{border-color:var(--accent)}
+        .sidebar .user-badge{
+            display:flex;align-items:center;gap:8px;
+            padding:10px 12px;margin-top:8px;
+            background:var(--surface2);border-radius:10px;
+            font-size:0.8rem;
+        }
+        .sidebar .user-badge img{width:28px;height:28px;border-radius:50%}
+        .sidebar .btn-signin{
+            width:100%;padding:8px;border-radius:8px;
+            border:1px solid var(--accent);background:transparent;
+            color:var(--accent);cursor:pointer;font-weight:600;
+            font-size:0.82rem;transition:var(--transition);
+        }
+        .sidebar .btn-signin:hover{background:var(--accent);color:#fff}
+
+        /* ── MAIN ────────────────────────── */
+        .main{
+            flex:1;display:flex;flex-direction:column;
+            overflow:hidden;position:relative;
+        }
+        .main-header{
+            padding:14px 24px;border-bottom:1px solid var(--border);
+            background:var(--glass);backdrop-filter:blur(20px);
+            display:flex;align-items:center;justify-content:space-between;
+            gap:12px;flex-wrap:wrap;
+        }
+        .main-header h2{font-size:1.05rem;font-weight:600;white-space:nowrap}
+        .header-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+        .status-dot{
+            width:8px;height:8px;border-radius:50%;
+            background:var(--green);animation:pulse 2s infinite;
+        }
+        @keyframes pulse{50%{opacity:0.5}}
+
+        .panel{display:none;flex-direction:column;flex:1;overflow:hidden}
+        .panel.active{display:flex}
+
+        /* ── CHAT ─────────────────────────── */
+        .chat-messages{
+            flex:1;overflow-y:auto;padding:20px 24px;
+            display:flex;flex-direction:column;gap:16px;
+        }
+        .chat-message{
+            display:flex;gap:12px;animation:fadeInUp .35s ease;
+            max-width:88%;
+        }
+        .chat-message.user{align-self:flex-end;flex-direction:row-reverse}
+        .chat-message .avatar{
+            width:34px;height:34px;border-radius:50%;
+            display:flex;align-items:center;justify-content:center;
+            font-size:0.75rem;font-weight:700;flex-shrink:0;
+        }
+        .chat-message.assistant .avatar{
+            background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+        }
+        .chat-message.user .avatar{background:var(--surface2);color:var(--text)}
+        .chat-message .bubble{
+            background:var(--surface2);border-radius:16px;
+            padding:12px 18px;line-height:1.55;font-size:0.9rem;
+            border:1px solid var(--border);position:relative;
+            word-break:break-word;
+        }
+        .chat-message.user .bubble{
+            background:var(--accent);color:#fff;border-color:transparent;
+        }
+        .chat-message .bubble img,.chat-message .bubble video{
+            max-width:300px;border-radius:10px;margin-top:8px;
+        }
+        .streaming-cursor::after{
+            content:'▊';animation:blink .8s infinite;color:var(--accent);
+        }
+        @keyframes blink{50%{opacity:0}}
+        .msg-actions{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+
+        .chat-input-area{
+            padding:14px 24px;border-top:1px solid var(--border);
+            background:var(--glass);backdrop-filter:blur(20px);
+            display:flex;gap:8px;align-items:flex-end;
+        }
+        .chat-input-area textarea{
+            flex:1;background:var(--surface2);
+            border:1px solid var(--border);border-radius:var(--radius);
+            padding:12px 16px;color:var(--text);font-size:0.9rem;
+            resize:none;outline:none;max-height:150px;
+            font-family:inherit;line-height:1.5;
+        }
+        .chat-input-area textarea:focus{border-color:var(--accent)}
+
+        /* ── BUTTONS ──────────────────────── */
+        .btn{
+            padding:9px 18px;border-radius:10px;border:none;
+            cursor:pointer;font-weight:600;font-size:0.82rem;
+            transition:var(--transition);display:flex;
+            align-items:center;gap:5px;white-space:nowrap;
+        }
+        .btn-primary{background:var(--accent);color:#fff}
+        .btn-primary:hover{box-shadow:0 4px 16px rgba(79,143,255,.4);transform:translateY(-1px)}
+        .btn-primary:disabled{opacity:0.5;cursor:not-allowed}
+        .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+        .btn-secondary:hover{background:var(--border)}
+        .btn-sm{padding:5px 12px;font-size:0.75rem;border-radius:8px}
+        .btn-icon{padding:7px;border-radius:50%;width:36px;height:36px;justify-content:center}
+        .btn-accent{background:var(--accent2);color:#fff}
+        .btn-accent:hover{box-shadow:0 4px 16px rgba(124,92,252,.4)}
+
+        /* ── GENERATION PANELS ────────────── */
+        .gen-panel{
+            padding:24px;display:flex;flex-direction:column;
+            align-items:center;gap:18px;overflow-y:auto;flex:1;
+        }
+        .gen-panel .prompt-box{
+            width:100%;max-width:720px;display:flex;
+            flex-direction:column;gap:12px;
+        }
+        .gen-panel textarea{
+            width:100%;background:var(--surface2);
+            border:1px solid var(--border);border-radius:var(--radius);
+            padding:14px;color:var(--text);font-size:0.92rem;
+            resize:vertical;min-height:90px;font-family:inherit;
+        }
+        .gen-panel .result-area{
+            width:100%;max-width:720px;display:flex;
+            flex-direction:column;align-items:center;gap:14px;
+        }
+        .gen-panel .result-area img,.gen-panel .result-area video{
+            max-width:100%;border-radius:var(--radius);box-shadow:var(--shadow);
+        }
+        .gen-panel .settings-row{
+            display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+        }
+        .gen-panel select{
+            background:var(--surface2);color:var(--text);
+            border:1px solid var(--border);border-radius:8px;
+            padding:7px 10px;font-size:0.82rem;
+        }
+
+        /* ── FILES PANEL ──────────────────── */
+        .drop-zone{
+            border:2px dashed var(--border);border-radius:var(--radius);
+            padding:50px 30px;text-align:center;cursor:pointer;
+            transition:var(--transition);margin:20px;
+        }
+        .drop-zone:hover,.drop-zone.dragover{
+            border-color:var(--accent);background:rgba(79,143,255,.04);
+        }
+        .drop-zone svg{width:44px;height:44px;color:var(--text2);margin-bottom:10px}
+
+        /* ── AGENT PANEL ──────────────────── */
+        .agent-log{
+            flex:1;overflow-y:auto;padding:20px 24px;
+            font-family:'SF Mono','Fira Code',monospace;
+            font-size:0.8rem;line-height:1.7;
+        }
+        .agent-log .log-entry{
+            padding:5px 10px;border-left:3px solid var(--border);
+            margin-bottom:6px;animation:fadeInUp .3s ease;
+        }
+        .agent-log .log-entry.thinking{border-left-color:var(--orange)}
+        .agent-log .log-entry.action{border-left-color:var(--accent)}
+        .agent-log .log-entry.result{border-left-color:var(--green)}
+        .agent-log .log-entry.error{border-left-color:var(--red)}
+
+        /* ── ANIMATIONS ──────────────────── */
+        @keyframes fadeInUp{
+            from{opacity:0;transform:translateY(10px)}
+            to{opacity:1;transform:translateY(0)}
+        }
+        .fade-in{animation:fadeInUp .45s ease}
+        .loader{
+            width:26px;height:26px;border:3px solid var(--border);
+            border-top-color:var(--accent);border-radius:50%;
+            animation:spin .7s linear infinite;margin:12px auto;
+        }
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .toast{
+            position:fixed;bottom:20px;right:20px;
+            background:var(--surface2);border:1px solid var(--border);
+            padding:12px 20px;border-radius:var(--radius);
+            font-size:0.82rem;z-index:999;box-shadow:var(--shadow);
+            animation:fadeInUp .3s ease;max-width:360px;
+        }
+
+        /* ── MODEL DISCOVERY BANNER ───────── */
+        .discovery-banner{
+            background:var(--surface2);border:1px solid var(--border);
+            border-radius:10px;padding:10px 16px;margin:0 24px 12px;
+            font-size:0.78rem;color:var(--text2);
+            display:flex;align-items:center;gap:8px;
+        }
+        .discovery-banner .count{color:var(--accent);font-weight:700}
+
+        @media(max-width:768px){
+            .sidebar{width:220px;min-width:220px}
+            .chat-message{max-width:95%}
+            .header-actions{gap:4px}
+            .btn{padding:7px 12px;font-size:0.75rem}
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar" id="sidebar">
+    <div class="logo">⚡ Puter AI Hub</div>
+
+    <button class="nav-btn active" data-panel="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Chat
+    </button>
+    <button class="nav-btn" data-panel="image-gen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Image Generator
+    </button>
+    <button class="nav-btn" data-panel="video-gen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg> Video Generator
+    </button>
+    <button class="nav-btn" data-panel="files">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg> Files / Upload
+    </button>
+    <button class="nav-btn" data-panel="agent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Agent Mode
+    </button>
+    <button class="nav-btn" data-panel="voice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg> Voice Studio
+    </button>
+
+    <div class="section-label">🧠 AI Models</div>
+    <div class="model-selector">
+        <label>💬 Chat Model</label>
+        <select id="chatModelSelect">
+            <option value="gpt-5-nano">GPT-5 Nano</option>
+            <option value="claude-sonnet-4-5">Claude Sonnet 4.5</option>
+            <option value="claude-opus-4-5">Claude Opus 4.5</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+            <option value="grok-4.3">Grok 4.3</option>
+            <option value="deepseek-chat">DeepSeek Chat</option>
+            <option value="gpt-5.2-chat">GPT-5.2 Chat (Search)</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+        </select>
+        <label>🖼️ Image Model</label>
+        <select id="imgModelSelect">
+            <option value="gpt-image-1-mini">GPT Image 1 Mini</option>
+            <option value="gpt-image-1">GPT Image 1</option>
+            <option value="gpt-image-1.5">GPT Image 1.5</option>
+            <option value="gpt-image-2">GPT Image 2</option>
+            <option value="grok-2-image">Grok Image</option>
+            <option value="gemini-2.5-flash-image">Gemini 2.5 Flash Image</option>
+            <option value="flux.2-dev">FLUX.2 Dev</option>
+            <option value="wan2.6-image">Wan 2.6 Image</option>
+            <option value="qwen-image-2.0-pro">Qwen Image 2.0 Pro</option>
+        </select>
+        <label>🎬 Video Model</label>
+        <select id="vidModelSelect">
+            <option value="sora-2">Sora 2</option>
+            <option value="sora-2-pro">Sora 2 Pro</option>
+            <option value="veo-3.1-generate-preview">Veo 3.1</option>
+            <option value="veo-3.1-fast-generate-preview">Veo 3.1 Fast</option>
+            <option value="veo-3.1-lite-generate-preview">Veo 3.1 Lite</option>
+            <option value="wan-ai/wan2.2-t2v-a14b">Wan 2.2 T2V</option>
+            <option value="vidu-2.0">Vidu 2.0</option>
+        </select>
+        <label>🔊 TTS Provider</label>
+        <select id="ttsProviderSelect">
+            <option value="openai">OpenAI TTS</option>
+            <option value="aws-polly">AWS Polly</option>
+            <option value="elevenlabs">ElevenLabs</option>
+            <option value="gemini">Gemini TTS</option>
+            <option value="xai">xAI (Grok) TTS</option>
+        </select>
+    </div>
+
+    <!-- Auth section -->
+    <div id="authSection">
+        <button class="btn-signin" id="btnSignIn" onclick="signInUser()">🔑 Sign in with Puter</button>
+    </div>
+</aside>
+
+<!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+<main class="main" id="mainContent">
+
+    <!-- HEADER -->
+    <div class="main-header">
+        <h2 id="panelTitle">💬 Chat</h2>
+        <div class="header-actions">
+            <span class="status-dot" title="Connected"></span>
+            <button class="btn btn-sm btn-secondary" onclick="discoverModels()" title="Refresh models">🔄 Discover</button>
+            <button class="btn btn-sm btn-secondary" onclick="clearChat()">🗑 Clear</button>
+            <button class="btn btn-sm btn-secondary" onclick="enhancePrompt()">✨ Enhance</button>
+            <button class="btn btn-sm btn-secondary" id="deepThinkToggle" onclick="toggleDeepThink()">🧠 Think</button>
+            <button class="btn btn-sm btn-secondary" id="searchToggle" onclick="toggleSearch()" title="Web search">🌐 Search</button>
+        </div>
+    </div>
+
+    <!-- Discovery Banner -->
+    <div class="discovery-banner" id="discoveryBanner" style="display:none">
+        📡 <span>Discovered <span class="count" id="modelCount">0</span> chat models from Puter</span>
+    </div>
+
+    <!-- ═══ CHAT PANEL ═══ -->
+    <div class="panel active" id="panel-chat">
+        <div class="chat-messages" id="chatMessages">
+            <div style="text-align:center;color:var(--text2);padding:50px 20px">
+                <div style="font-size:2.8rem;margin-bottom:10px">⚡</div>
+                <h3>Welcome to Puter AI Hub</h3>
+                <p style="margin-top:6px;max-width:420px;margin-inline:auto">
+                    Chat, generate images & videos, analyze files, clone voices, and run AI agents — all powered by Puter's 500+ models.
+                </p>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <textarea id="chatInput" rows="2" placeholder="Type a message... (Enter to send, Shift+Enter for new line)" onkeydown="handleChatKey(event)"></textarea>
+            <input type="file" id="chatFileInput" style="display:none" multiple accept="image/*,.pdf,.doc,.docx,.txt,.mp3,.wav,.mp4,.mov,.avi" onchange="handleChatFileAttach(event)">
+            <button class="btn btn-sm btn-secondary btn-icon" onclick="document.getElementById('chatFileInput').click()" title="Attach file">📎</button>
+            <button class="btn btn-primary" onclick="sendChatMessage()" id="sendBtn">▶ Send</button>
+            <button class="btn btn-sm btn-secondary btn-icon" onclick="startVoiceInput()" title="Voice input">🎤</button>
+        </div>
+    </div>
+
+    <!-- ═══ IMAGE GEN PANEL ═══ -->
+    <div class="panel" id="panel-image-gen">
+        <div class="gen-panel">
+            <div class="prompt-box">
+                <h3>🎨 Generate Image from Text</h3>
+                <textarea id="imgPrompt" placeholder="Describe the image you want... e.g., 'A serene Japanese garden with cherry blossoms and a koi pond at sunset, cinematic lighting'"></textarea>
+                <div class="settings-row">
+                    <select id="imgQuality"><option value="low">Low (Fast)</option><option value="medium">Medium</option><option value="high">High</option></select>
+                    <select id="imgAspect"><option value="1:1">Square 1:1</option><option value="16:9">Landscape 16:9</option><option value="9:16">Portrait 9:16</option></select>
+                    <button class="btn btn-primary" onclick="generateImage()">🎨 Generate</button>
+                    <button class="btn btn-sm btn-secondary" onclick="img2vidFromGenerated()" id="btnImg2Vid" style="display:none">🎬 Image→Video</button>
+                </div>
+            </div>
+            <div class="result-area" id="imgResult"></div>
+        </div>
+    </div>
+
+    <!-- ═══ VIDEO GEN PANEL ═══ -->
+    <div class="panel" id="panel-video-gen">
+        <div class="gen-panel">
+            <div class="prompt-box">
+                <h3>🎬 Generate Video from Text</h3>
+                <textarea id="vidPrompt" placeholder="Describe the video scene... e.g., 'A fox sprinting through a snow-covered forest at dusk, cinematic lighting, slow motion'"></textarea>
+                <div class="settings-row">
+                    <select id="vidDuration"><option value="4">4 sec</option><option value="6">6 sec</option><option value="8" selected>8 sec</option></select>
+                    <select id="vidSize"><option value="1280x720">720p</option><option value="1920x1080">1080p</option></select>
+                    <button class="btn btn-primary" onclick="generateVideo()">🎬 Generate</button>
+                </div>
+                <p style="font-size:0.75rem;color:var(--text2);margin-top:4px">💡 You can also paste an image URL below to use Image→Video:</p>
+                <div class="settings-row">
+                    <input type="text" id="img2vidUrl" placeholder="Image URL for image-to-video..." style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:0.82rem">
+                    <button class="btn btn-sm btn-accent" onclick="generateImg2Vid()">🖼️→🎬 Image to Video</button>
+                </div>
+            </div>
+            <div class="result-area" id="vidResult"></div>
+        </div>
+    </div>
+
+    <!-- ═══ FILES PANEL ═══ -->
+    <div class="panel" id="panel-files">
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p style="font-weight:600">Drop files here or click to upload</p>
+            <p style="font-size:0.78rem;color:var(--text2);margin-top:4px">Images, PDFs, documents, audio, video — OCR, analysis, transcription supported</p>
+            <input type="file" id="fileInput" style="display:none" multiple onchange="handleFileSelect(event)" accept="image/*,.pdf,.doc,.docx,.txt,.mp3,.wav,.mp4,.mov,.avi">
+        </div>
+        <div id="fileResults" style="padding:16px 20px;overflow-y:auto;flex:1"></div>
+    </div>
+
+    <!-- ═══ AGENT PANEL ═══ -->
+    <div class="panel" id="panel-agent">
+        <div style="padding:16px 24px;border-bottom:1px solid var(--border);display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <textarea id="agentTask" placeholder="Describe what the agent should do...&#10;e.g., 'Generate an image of a sunset, describe it, then create a video from that description, and finally speak the description'" style="flex:1;min-width:260px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;color:var(--text);font-size:0.88rem;resize:vertical;min-height:55px;font-family:inherit"></textarea>
+            <button class="btn btn-primary" onclick="runAgent()">🤖 Run Agent</button>
+            <button class="btn btn-sm btn-accent" onclick="deployWorkerAgent()" title="Deploy as serverless worker">☁ Deploy Worker</button>
+        </div>
+        <div class="agent-log" id="agentLog">
+            <div style="text-align:center;color:var(--text2);padding:40px">
+                <p style="font-size:2rem">🤖</p>
+                <p>The Agent can chain tasks: analyze files → generate images → describe them → create videos → speak output — all automatically using Puter's AI.</p>
+                <p style="font-size:0.78rem;margin-top:6px">Click <strong>☁ Deploy Worker</strong> to create a serverless API endpoint.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ VOICE STUDIO PANEL ═══ -->
+    <div class="panel" id="panel-voice">
+        <div class="gen-panel">
+            <div class="prompt-box">
+                <h3>🔊 Voice Studio — TTS, STT & Voice Changer</h3>
+
+                <!-- TTS Section -->
+                <div style="background:var(--surface2);border-radius:var(--radius);padding:16px;border:1px solid var(--border)">
+                    <h4 style="margin-bottom:8px">📢 Text-to-Speech</h4>
+                    <textarea id="ttsText" placeholder="Type text to speak..." style="width:100%;min-height:60px">Hello world! This is Puter AI Hub using neural text-to-speech.</textarea>
+                    <div class="settings-row" style="margin-top:8px">
+                        <select id="ttsVoice"><option value="">Loading voices...</option></select>
+                        <select id="ttsEngine"><option value="standard">Standard</option><option value="neural">Neural</option></select>
+                        <button class="btn btn-primary" onclick="speakTTS()">🔊 Speak</button>
+                    </div>
+                </div>
+
+                <!-- STT Section -->
+                <div style="background:var(--surface2);border-radius:var(--radius);padding:16px;border:1px solid var(--border)">
+                    <h4 style="margin-bottom:8px">🎙️ Speech-to-Text (Transcription)</h4>
+                    <input type="file" id="sttFileInput" accept="audio/*" style="margin-bottom:8px;color:var(--text)">
+                    <button class="btn btn-sm btn-primary" onclick="transcribeAudio()">📝 Transcribe</button>
+                    <div id="sttResult" style="margin-top:8px;font-size:0.85rem;color:var(--text2)"></div>
+                </div>
+
+                <!-- Voice Changer Section -->
+                <div style="background:var(--surface2);border-radius:var(--radius);padding:16px;border:1px solid var(--border)">
+                    <h4 style="margin-bottom:8px">🎭 Voice Changer (Speech-to-Speech)</h4>
+                    <input type="file" id="s2sFileInput" accept="audio/*" style="margin-bottom:8px;color:var(--text)">
+                    <select id="s2sVoice" style="margin-bottom:8px"><option value="">Select target voice...</option></select>
+                    <button class="btn btn-sm btn-accent" onclick="changeVoice()">🔄 Transform Voice</button>
+                    <div id="s2sResult" style="margin-top:8px"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ═══════════ HIDDEN AUDIO PLAYER ═══════════ -->
+<audio id="ttsAudio" style="display:none" controls></audio>
+<div id="toastContainer"></div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APPLICATION JAVASCRIPT
+     ═══════════════════════════════════════════ -->
+<script>
+// ╔══════════════════════════════════════════╗
+// ║       PUTER AI HUB — APP ENGINE         ║
+// ╚══════════════════════════════════════════╝
+
+// ── Global State ───────────────────────────
+const S = {
+    activePanel: 'chat',
+    chatHistory: [],
+    isStreaming: false,
+    deepThink: false,
+    searchEnabled: false,
+    uploadedFiles: [],
+    agentRunning: false,
+    isSignedIn: false,
+    userInfo: null,
+    discoveredModels: [],
+    lastGeneratedImage: null,
+    deployedWorkerUrl: null,
+};
+
+// ── DOM Helpers ────────────────────────────
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+
+const D = {
+    chatMessages: $('#chatMessages'),
+    chatInput: $('#chatInput'),
+    sendBtn: $('#sendBtn'),
+    panelTitle: $('#panelTitle'),
+    imgResult: $('#imgResult'),
+    vidResult: $('#vidResult'),
+    fileResults: $('#fileResults'),
+    agentLog: $('#agentLog'),
+    deepThinkToggle: $('#deepThinkToggle'),
+    searchToggle: $('#searchToggle'),
+    dropZone: $('#dropZone'),
+    ttsAudio: $('#ttsAudio'),
+    discoveryBanner: $('#discoveryBanner'),
+    modelCount: $('#modelCount'),
+    btnImg2Vid: $('#btnImg2Vid'),
+    authSection: $('#authSection'),
+    btnSignIn: $('#btnSignIn'),
+    ttsVoice: $('#ttsVoice'),
+};
+
+// ── Persistence ────────────────────────────
+function loadHistory() {
+    try {
+        const s = localStorage.getItem('puter_ai_hub_history');
+        if (s) S.chatHistory = JSON.parse(s);
+    } catch(e){}
+}
+function saveHistory() {
+    try { localStorage.setItem('puter_ai_hub_history', JSON.stringify(S.chatHistory.slice(-200))); } catch(e){}
+}
+loadHistory();
+
+// ── Toast ──────────────────────────────────
+function toast(msg, dur=3000) {
+    const el = document.createElement('div');
+    el.className = 'toast'; el.textContent = msg;
+    $('#toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), dur);
+}
+
+// ═══════════ AUTHENTICATION ════════════════
+async function signInUser() {
+    try {
+        const user = await puter.auth.signIn();
+        S.isSignedIn = true;
+        S.userInfo = user;
+        updateAuthUI();
+        toast('✅ Signed in as ' + (user.username || user.email || 'user'));
+        // Re-discover models after sign-in
+        discoverModels();
+    } catch(err) {
+        toast('⚠ Sign-in failed: ' + err.message);
+        console.error('Auth error:', err);
+    }
+}
+
+async function checkAuth() {
+    try {
+        S.isSignedIn = puter.auth.isSignedIn();
+        if (S.isSignedIn) {
+            S.userInfo = await puter.auth.getUser();
+        }
+    } catch(e) {
+        S.isSignedIn = false;
+    }
+    updateAuthUI();
+}
+
+function updateAuthUI() {
+    if (S.isSignedIn && S.userInfo) {
+        D.authSection.innerHTML = `
+            <div class="user-badge">
+                <span>👤</span>
+                <span>${S.userInfo.username || S.userInfo.email || 'User'}</span>
+                <button class="btn btn-sm btn-secondary" onclick="signOutUser()" style="margin-left:auto;font-size:0.7rem">Sign out</button>
+            </div>`;
+    } else {
+        D.authSection.innerHTML = '<button class="btn-signin" id="btnSignIn" onclick="signInUser()">🔑 Sign in with Puter</button>';
+    }
+}
+
+async function signOutUser() {
+    await puter.auth.signOut();
+    S.isSignedIn = false;
+    S.userInfo = null;
+    updateAuthUI();
+    toast('👋 Signed out');
+}
+
+// ═══════════ MODEL DISCOVERY ═══════════════
+async function discoverModels() {
+    try {
+        toast('🔍 Discovering available models...');
+        const models = await puter.ai.listModels();
+        S.discoveredModels = models || [];
+        D.modelCount.textContent = S.discoveredModels.length;
+        D.discoveryBanner.style.display = 'flex';
+
+        // Dynamically populate chat model selector
+        if (S.discoveredModels.length > 0) {
+            const chatSelect = $('#chatModelSelect');
+            const currentVal = chatSelect.value;
+            chatSelect.innerHTML = '';
+            // Filter for chat-capable models (most are)
+            const chatModels = S.discoveredModels.filter(m => !m.id?.includes('image') && !m.id?.includes('video') && !m.id?.includes('tts'));
+            if (chatModels.length === 0) chatModels.push(...S.discoveredModels);
+
+            chatModels.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = `${m.name || m.id} (${m.provider || 'unknown'})`;
+                if (m.cost) opt.textContent += ` — $${(m.cost.input/1000000).toFixed(2)}/M tkns`;
+                chatSelect.appendChild(opt);
+            });
+
+            // Try to restore previous selection
+            if ([...chatSelect.options].some(o => o.value === currentVal)) {
+                chatSelect.value = currentVal;
+            }
+
+            console.log(`✅ Discovered ${S.discoveredModels.length} models from Puter`);
+            console.log('Sample model:', JSON.stringify(S.discoveredModels[0], null, 2));
+        }
+        toast(`✅ Found ${S.discoveredModels.length} models`);
+    } catch(err) {
+        console.warn('Model discovery skipped:', err.message);
+        D.discoveryBanner.style.display = 'none';
+    }
+}
+
+// ═══════════ NAVIGATION ════════════════════
+$$('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        $$('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        switchPanel(btn.dataset.panel);
+    });
+});
+
+function switchPanel(panel) {
+    S.activePanel = panel;
+    $$('.panel').forEach(p => p.classList.remove('active'));
+    const target = $(`#panel-${panel}`);
+    if (target) target.classList.add('active');
+    const titles = {
+        chat:'💬 Chat', 'image-gen':'🎨 Image Generator',
+        'video-gen':'🎬 Video Generator', files:'📁 Files / Upload',
+        agent:'🤖 Agent Mode', voice:'🔊 Voice Studio'
+    };
+    D.panelTitle.textContent = titles[panel] || panel;
+
+    // Load TTS voices when entering voice panel
+    if (panel === 'voice') loadTTSVoices();
+}
+
+// ═══════════ CHAT ══════════════════════════
+function handleChatKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+    }
+}
+
+function handleChatFileAttach(e) {
+    const files = e.target.files;
+    if (files.length > 0) {
+        for (const f of files) {
+            S.uploadedFiles.push(f);
+        }
+        toast(`📎 ${files.length} file(s) attached — type your question`);
+        D.chatInput.placeholder = 'Ask about the attached file(s)...';
+    }
+}
+
+async function sendChatMessage() {
+    if (S.isStreaming) return;
+    const text = D.chatInput.value.trim();
+    if (!text && S.uploadedFiles.length === 0) return;
+
+    S.isStreaming = true;
+    D.sendBtn.disabled = true;
+    D.chatInput.value = '';
+    D.chatInput.placeholder = 'Type a message...';
+
+    // Upload files to Puter if needed
+    const puterFileRefs = [];
+    for (const file of S.uploadedFiles) {
+        try {
+            const pf = await puter.fs.write(`chat_upload_${Date.now()}_${file.name}`, file);
+            puterFileRefs.push({ type: 'file', puter_path: pf.path });
+        } catch(e) {
+            console.error('File upload failed:', e);
+        }
+    }
+    S.uploadedFiles = [];
+
+    // Add user message
+    addChatBubble('user', text || '[File attached]');
+    S.chatHistory.push({ role: 'user', content: text || 'Analyze this file.', timestamp: Date.now() });
+
+    // Build messages
+    let messages = S.chatHistory.map(m => ({ role: m.role, content: m.content }));
+
+    // Attach file refs to last user message
+    if (puterFileRefs.length > 0) {
+        const lastMsg = messages[messages.length - 1];
+        lastMsg.content = [...puterFileRefs, { type: 'text', text: lastMsg.content }];
+    }
+
+    const assistantBubble = addChatBubble('assistant', '', true);
+    let fullResponse = '';
+
+    try {
+        const model = D.chatModelSelect?.value || $('#chatModelSelect').value;
+        const options = {
+            model,
+            stream: true,
+            temperature: S.deepThink ? 0.3 : 0.7,
+        };
+
+        // DeepThink: add reasoning
+        if (S.deepThink && (model.includes('gpt') || model.includes('claude'))) {
+            options.reasoning_effort = 'high';
+        }
+
+        // Search: add web_search tool
+        if (S.searchEnabled) {
+            options.tools = [{ type: 'web_search' }];
+        }
+
+        const response = await puter.ai.chat(messages, options);
+
+        // Stream response
+        for await (const part of response) {
+            if (part?.text) {
+                fullResponse += part.text;
+                assistantBubble.querySelector('.bubble-content').innerHTML =
+                    formatMarkdown(fullResponse) + '<span class="streaming-cursor"></span>';
+                D.chatMessages.scrollTop = D.chatMessages.scrollHeight;
+            }
+        }
+
+        // Finalize
+        assistantBubble.querySelector('.bubble-content').innerHTML = formatMarkdown(fullResponse);
+        addMessageActions(assistantBubble, fullResponse);
+
+        S.chatHistory.push({ role: 'assistant', content: fullResponse, timestamp: Date.now() });
+        saveHistory();
+
+    } catch(err) {
+        assistantBubble.querySelector('.bubble-content').innerHTML =
+            `<span style="color:var(--red)">⚠ Error: ${err.message}</span>`;
+        console.error('Chat error:', err);
+    }
+
+    S.isStreaming = false;
+    D.sendBtn.disabled = false;
+    D.chatInput.focus();
+    D.chatMessages.scrollTop = D.chatMessages.scrollHeight;
+}
+
+function addChatBubble(role, content, isStreaming=false) {
+    const div = document.createElement('div');
+    div.className = `chat-message ${role} fade-in`;
+    div.innerHTML = `
+        <div class="avatar">${role === 'user' ? '👤' : '🤖'}</div>
+        <div class="bubble">
+            <div class="bubble-content">${role==='assistant' && isStreaming ? '<span class="streaming-cursor"></span>' : formatMarkdown(content)}</div>
+            ${role==='assistant' && !isStreaming ? '<div class="msg-actions"></div>' : ''}
+        </div>`;
+    D.chatMessages.appendChild(div);
+    D.chatMessages.scrollTop = D.chatMessages.scrollHeight;
+    return div;
+}
+
+function addMessageActions(bubble, text) {
+    const actionsDiv = bubble.querySelector('.msg-actions');
+    if (!actionsDiv) return;
+    const escaped = text.replace(/`/g,'\\`').replace(/\$/g,'\\$');
+    actionsDiv.innerHTML = `
+        <button class="btn btn-sm btn-secondary" onclick="speakText(\`${escaped}\`)">🔊 Speak</button>
+        <button class="btn btn-sm btn-secondary" onclick="copyText(\`${escaped}\`)">📋 Copy</button>
+        <button class="btn btn-sm btn-secondary" onclick="regenerateResponse()">🔄 Retry</button>`;
+}
+
+function regenerateResponse() {
+    if (S.chatHistory.length >= 2) {
+        S.chatHistory.pop();
+        S.chatHistory.pop();
+        const lastUser = [...S.chatHistory].reverse().find(m => m.role === 'user');
+        D.chatInput.value = lastUser?.content || '';
+        sendChatMessage();
+    }
+}
+
+function clearChat() {
+    S.chatHistory = [];
+    D.chatMessages.innerHTML = `
+        <div style="text-align:center;color:var(--text2);padding:50px 20px">
+            <div style="font-size:2.8rem;margin-bottom:10px">✨</div>
+            <h3>Chat cleared</h3></div>`;
+    saveHistory();
+    toast('🗑 Chat cleared');
+}
+
+// ── TTS from chat ──────────────────────────
+async function speakText(text) {
+    try {
+        toast('🔊 Generating speech...');
+        const provider = $('#ttsProviderSelect')?.value || 'openai';
+        const audio = await puter.ai.txt2speech(text, { provider });
+        D.ttsAudio.src = audio.src || URL.createObjectURL(audio);
+        D.ttsAudio.style.display = 'block';
+        D.ttsAudio.play();
+        toast('🔊 Playing...');
+    } catch(err) {
+        toast('⚠ TTS failed: ' + err.message);
+    }
+}
+
+// ── Voice Input (STT) ──────────────────────
+async function startVoiceInput() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+        toast('⚠ Microphone not available');
+        return;
+    }
+    try {
+        toast('🎤 Recording... speak now (4 seconds)');
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const recorder = new MediaRecorder(stream);
+        const chunks = [];
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = async () => {
+            const blob = new Blob(chunks, { type: 'audio/webm' });
+            try {
+                const result = await puter.ai.speech2txt(blob);
+                D.chatInput.value = result.text || result;
+                toast('✅ Voice captured!');
+            } catch(err) {
+                toast('⚠ STT failed: ' + err.message);
+            }
+        };
+        recorder.start();
+        setTimeout(() => { recorder.stop(); stream.getTracks().forEach(t=>t.stop()); }, 4000);
+    } catch(err) {
+        toast('⚠ Mic error: ' + err.message);
+    }
+}
+
+// ── Prompt Enhancer ────────────────────────
+async function enhancePrompt() {
+    const input = D.chatInput.value.trim();
+    if (!input) { toast('Type a prompt first'); return; }
+    toast('✨ Enhancing...');
+    try {
+        const result = await puter.ai.chat(
+            `Improve the following prompt to be more detailed, creative, and effective for AI. Return ONLY the enhanced prompt:\n\n"${input}"`,
+            { model: 'gpt-5-nano', temperature: 0.8 }
+        );
+        const enhanced = typeof result === 'string' ? result : result.message?.content?.[0]?.text || result.message?.content || input;
+        D.chatInput.value = enhanced;
+        toast('✅ Prompt enhanced!');
+    } catch(err) {
+        toast('⚠ Enhancement failed');
+    }
+}
+
+function toggleDeepThink() {
+    S.deepThink = !S.deepThink;
+    D.deepThinkToggle.style.background = S.deepThink ? 'var(--accent2)' : '';
+    D.deepThinkToggle.style.color = S.deepThink ? '#fff' : '';
+    D.deepThinkToggle.textContent = S.deepThink ? '🧠 Thinking...' : '🧠 Think';
+    toast(S.deepThink ? 'DeepThink ON — reasoning_effort: high' : 'DeepThink OFF');
+}
+
+function toggleSearch() {
+    S.searchEnabled = !S.searchEnabled;
+    D.searchToggle.style.background = S.searchEnabled ? 'var(--accent2)' : '';
+    D.searchToggle.style.color = S.searchEnabled ? '#fff' : '';
+    D.searchToggle.textContent = S.searchEnabled ? '🌐 Searching...' : '🌐 Search';
+    toast(S.searchEnabled ? 'Web search enabled for supported models' : 'Web search OFF');
+}
+
+// ═══════════ IMAGE GENERATION ══════════════
+async function generateImage() {
+    const prompt = $('#imgPrompt').value.trim();
+    if (!prompt) { toast('Enter a prompt'); return; }
+
+    D.imgResult.innerHTML = '<div class="loader"></div><p>Generating image...</p>';
+    D.btnImg2Vid.style.display = 'none';
+    S.lastGeneratedImage = null;
+
+    const model = $('#imgModelSelect').value;
+    const quality = $('#imgQuality').value;
+    const aspect = $('#imgAspect').value;
+    const [w, h] = aspect.split(':').map(Number);
+
+    try {
+        const img = await puter.ai.txt2img(prompt, { model, quality, ratio: { w, h } });
+        D.imgResult.innerHTML = '';
+        D.imgResult.appendChild(img);
+        img.style.maxWidth = '100%';
+        img.style.borderRadius = 'var(--radius)';
+        img.style.boxShadow = 'var(--shadow)';
+
+        S.lastGeneratedImage = img.src;
+
+        const dlBtn = document.createElement('button');
+        dlBtn.className = 'btn btn-sm btn-secondary';
+        dlBtn.textContent = '⬇ Download';
+        dlBtn.style.marginTop = '10px';
+        dlBtn.onclick = () => { const a=document.createElement('a'); a.href=img.src; a.download='generated-image.png'; a.click(); };
+        D.imgResult.appendChild(dlBtn);
+
+        D.btnImg2Vid.style.display = 'inline-flex';
+        toast('✅ Image generated!');
+    } catch(err) {
+        D.imgResult.innerHTML = `<p style="color:var(--red)">⚠ ${err.message}</p>`;
+    }
+}
+
+async function img2vidFromGenerated() {
+    if (!S.lastGeneratedImage) { toast('Generate an image first'); return; }
+    switchPanel('video-gen');
+    $('#img2vidUrl').value = S.lastGeneratedImage;
+    toast('📸 Image URL loaded — click "Image to Video"');
+}
+
+// ═══════════ VIDEO GENERATION ══════════════
+async function generateVideo() {
+    const prompt = $('#vidPrompt').value.trim();
+    if (!prompt) { toast('Enter a prompt'); return; }
+
+    D.vidResult.innerHTML = '<div class="loader"></div><p style="color:var(--orange)">Generating video... (may take 1-3 min)</p>';
+
+    const model = $('#vidModelSelect').value;
+    const seconds = parseInt($('#vidDuration').value);
+    const size = $('#vidSize').value;
+
+    try {
+        const video = await puter.ai.txt2vid(prompt, { model, seconds, size });
+        D.vidResult.innerHTML = '';
+        D.vidResult.appendChild(video);
+        video.controls = true;
+        video.style.maxWidth = '100%';
+        video.style.borderRadius = 'var(--radius)';
+        video.style.boxShadow = 'var(--shadow)';
+        video.addEventListener('loadeddata', () => video.play().catch(()=>{}));
+
+        // Download button
+        const dl = document.createElement('button');
+        dl.className = 'btn btn-sm btn-secondary';
+        dl.textContent = '⬇ Download Video';
+        dl.style.marginTop = '10px';
+        dl.onclick = () => {
+            const a = document.createElement('a');
+            a.href = video.src;
+            a.download = 'generated-video.mp4';
+            a.click();
+        };
+        D.vidResult.appendChild(dl);
+
+        toast('✅ Video generated!');
+    } catch(err) {
+        D.vidResult.innerHTML = `<p style="color:var(--red)">⚠ ${err.message}</p>`;
+    }
+}
+
+async function generateImg2Vid() {
+    const imgUrl = $('#img2vidUrl').value.trim();
+    if (!imgUrl) { toast('Paste an image URL first'); return; }
+
+    D.vidResult.innerHTML = '<div class="loader"></div><p style="color:var(--orange)">Converting image to video...</p>';
+
+    try {
+        // img2vid via txt2vid with image parameter
+        const video = await puter.ai.txt2vid(imgUrl, {
+            model: 'wan-ai/wan2.2-i2v-a14b',
+            seconds: 5,
+            size: '1280x720'
+        });
+        D.vidResult.innerHTML = '';
+        D.vidResult.appendChild(video);
+        video.controls = true;
+        video.style.maxWidth = '100%';
+        video.style.borderRadius = 'var(--radius)';
+        video.style.boxShadow = 'var(--shadow)';
+        video.addEventListener('loadeddata', () => video.play().catch(()=>{}));
+        toast('✅ Image→Video complete!');
+    } catch(err) {
+        D.vidResult.innerHTML = `<p style="color:var(--red)">⚠ ${err.message}</p>`;
+    }
+}
+
+// ═══════════ FILES / UPLOAD ════════════════
+D.dropZone.addEventListener('dragover', e => { e.preventDefault(); D.dropZone.classList.add('dragover'); });
+D.dropZone.addEventListener('dragleave', () => D.dropZone.classList.remove('dragover'));
+D.dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    D.dropZone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+});
+
+function handleFileSelect(e) { handleFiles(e.target.files); }
+
+async function handleFiles(fileList) {
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+
+    D.fileResults.innerHTML = '<p style="padding:16px">Processing files...</p>';
+
+    for (const file of files) {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:var(--surface2);border-radius:var(--radius);padding:18px;margin:10px 0;border:1px solid var(--border)';
+        card.innerHTML = `<strong>📄 ${file.name}</strong> <span style="color:var(--text2)">(${(file.size/1024).toFixed(1)} KB)</span><div class="loader"></div>`;
+        D.fileResults.appendChild(card);
+
+        try {
+            const puterFile = await puter.fs.write(`upload_${Date.now()}_${file.name}`, file);
+
+            if (file.type.startsWith('image/')) {
+                // OCR + Vision
+                const [ocrText, visionAnalysis] = await Promise.all([
+                    puter.ai.img2txt(puterFile.path).catch(() => 'OCR not available'),
+                    puter.ai.chat([{ role: 'user', content: [
+                        { type: 'file', puter_path: puterFile.path },
+                        { type: 'text', text: 'Describe this image in detail. What do you see?' }
+                    ]}], { model: 'gpt-5-nano' })
+                ]);
+                const visionText = typeof visionAnalysis === 'string' ? visionAnalysis : visionAnalysis.message?.content?.[0]?.text || '';
+                card.innerHTML = `
+                    <strong>📷 ${file.name}</strong>
+                    <img src="${URL.createObjectURL(file)}" style="max-width:280px;border-radius:8px;margin:8px 0;display:block">
+                    <p><strong>📝 OCR:</strong> ${typeof ocrText === 'string' ? ocrText.substring(0, 400) : 'N/A'}</p>
+                    <p><strong>🔍 Analysis:</strong> ${visionText.substring(0, 500)}</p>
+                    <button class="btn btn-sm btn-secondary" onclick="addFileToChat('${puterFile.path}')">💬 Discuss in Chat</button>`;
+            } else if (file.type.startsWith('audio/')) {
+                const transcript = await puter.ai.speech2txt(puterFile.path);
+                card.innerHTML = `
+                    <strong>🎵 ${file.name}</strong>
+                    <p><strong>📝 Transcript:</strong> ${transcript.text || transcript}</p>`;
+            } else {
+                const analysis = await puter.ai.chat([{ role: 'user', content: [
+                    { type: 'file', puter_path: puterFile.path },
+                    { type: 'text', text: 'Summarize this document in 2-3 sentences.' }
+                ]}], { model: 'claude-sonnet-4-5' });
+                const summary = typeof analysis === 'string' ? analysis : analysis.message?.content?.[0]?.text || 'N/A';
+                card.innerHTML = `
+                    <strong>📑 ${file.name}</strong>
+                    <p><strong>📝 Summary:</strong> ${summary}</p>
+                    <button class="btn btn-sm btn-secondary" onclick="addFileToChat('${puterFile.path}')">💬 Discuss</button>`;
+            }
+        } catch(err) {
+            card.innerHTML = `<strong>📄 ${file.name}</strong><p style="color:var(--red)">⚠ ${err.message}</p>`;
+        }
+    }
+    toast('✅ Files processed');
+}
+
+function addFileToChat(path) {
+    S.uploadedFiles.push({ name: path.split('_').pop(), path, type: 'file' });
+    switchPanel('chat');
+    D.chatInput.placeholder = 'Ask about the uploaded file...';
+    toast('📎 File attached — type your question');
+}
+
+// ═══════════ VOICE STUDIO ══════════════════
+async function loadTTSVoices() {
+    try {
+        const provider = $('#ttsProviderSelect').value;
+        const voices = await puter.ai.txt2speech.listVoices({ provider });
+        const select = D.ttsVoice;
+        select.innerHTML = '';
+        voices.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.id;
+            opt.textContent = `${v.name || v.id}${v.language ? ' (' + v.language.code + ')' : ''}`;
+            select.appendChild(opt);
+        });
+        if (voices.length > 0) toast(`✅ Loaded ${voices.length} ${provider} voices`);
+    } catch(err) {
+        D.ttsVoice.innerHTML = '<option value="">Voices unavailable</option>';
+        console.warn('TTS voice loading:', err);
+    }
+}
+
+// Listen for TTS provider change
+$('#ttsProviderSelect')?.addEventListener('change', loadTTSVoices);
+
+async function speakTTS() {
+    const text = $('#ttsText').value.trim();
+    if (!text) { toast('Enter text'); return; }
+
+    toast('🔊 Generating speech...');
+    const provider = $('#ttsProviderSelect').value;
+    const voice = D.ttsVoice.value;
+    const engine = $('#ttsEngine').value;
+
+    try {
+        const options = { provider };
+        if (voice) options.voice = voice;
+        if (engine && provider === 'aws-polly') options.engine = engine;
+
+        const audio = await puter.ai.txt2speech(text, options);
+        D.ttsAudio.src = audio.src || URL.createObjectURL(audio);
+        D.ttsAudio.style.display = 'block';
+        D.ttsAudio.play();
+        toast('🔊 Playing audio...');
+    } catch(err) {
+        toast('⚠ TTS failed: ' + err.message);
+    }
+}
+
+async function transcribeAudio() {
+    const fileInput = $('#sttFileInput');
+    const file = fileInput.files[0];
+    if (!file) { toast('Select an audio file'); return; }
+
+    toast('📝 Transcribing...');
+    try {
+        const result = await puter.ai.speech2txt(file);
+        const text = result.text || JSON.stringify(result);
+        $('#sttResult').innerHTML = `<strong>Transcript:</strong><br><div style="background:var(--surface);padding:12px;border-radius:8px;margin-top:6px">${text}</div>`;
+        toast('✅ Transcription complete');
+    } catch(err) {
+        $('#sttResult').innerHTML = `<span style="color:var(--red)">⚠ ${err.message}</span>`;
+    }
+}
+
+async function changeVoice() {
+    const fileInput = $('#s2sFileInput');
+    const file = fileInput.files[0];
+    const voiceId = $('#s2sVoice').value;
+
+    if (!file) { toast('Select an audio file'); return; }
+
+    toast('🎭 Transforming voice...');
+    try {
+        const options = {};
+        if (voiceId) options.voice = voiceId;
+        const audio = await puter.ai.speech2speech(file, options);
+        D.ttsAudio.src = audio.src || URL.createObjectURL(audio);
+        D.ttsAudio.style.display = 'block';
+        D.ttsAudio.play();
+        $('#s2sResult').innerHTML = '<p style="color:var(--green)">✅ Voice transformed! Playing...</p>';
+        toast('✅ Voice changed!');
+    } catch(err) {
+        $('#s2sResult').innerHTML = `<span style="color:var(--red)">⚠ ${err.message}</span>`;
+    }
+}
+
+// Load voice changer voices
+(async function loadS2SVoices() {
+    try {
+        const voices = await puter.ai.txt2speech.listVoices({ provider: 'elevenlabs' });
+        const select = $('#s2sVoice');
+        voices.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.id;
+            opt.textContent = v.name || v.id;
+            select.appendChild(opt);
+        });
+    } catch(e) { /* ignore */ }
+})();
+
+// ═══════════ AGENT MODE ════════════════════
+async function runAgent() {
+    if (S.agentRunning) return;
+    const task = $('#agentTask').value.trim();
+    if (!task) { toast('Describe what the agent should do'); return; }
+
+    S.agentRunning = true;
+    D.agentLog.innerHTML = '';
+
+    function log(msg, type='') {
+        const entry = document.createElement('div');
+        entry.className = `log-entry ${type} fade-in`;
+        entry.innerHTML = `<span style="color:var(--text2)">[${new Date().toLocaleTimeString()}]</span> ${msg}`;
+        D.agentLog.appendChild(entry);
+        D.agentLog.scrollTop = D.agentLog.scrollHeight;
+    }
+
+    try {
+        log('🤖 Agent initialized', 'thinking');
+        log(`📋 Task: "${task}"`, '');
+
+        // Use function calling to plan
+        log('🧠 Planning with AI...', 'thinking');
+        const planResult = await puter.ai.chat(
+            `Break down this request into steps. Available tools: TEXT, IMAGE, VIDEO, ANALYZE, OCR, TTS. Return JSON array: [{"tool":"...","action":"...","prompt":"..."}].\n\nRequest: "${task}"`,
+            { model: 'claude-sonnet-4-5', temperature: 0.2 }
+        );
+
+        let planText = typeof planResult === 'string' ? planResult : planResult.message?.content?.[0]?.text || '';
+        log('📝 Plan received', 'action');
+
+        // Extract JSON
+        let steps = [];
+        try {
+            const match = planText.match(/\[[\s\S]*\]/);
+            if (match) steps = JSON.parse(match[0]);
+        } catch {
+            steps = [{ tool: 'TEXT', action: 'Respond', prompt: task }];
+        }
+
+        log(`📊 Executing ${steps.length} step(s)...`, 'thinking');
+
+        let lastResult = '';
+        for (let i = 0; i < steps.length; i++) {
+            const step = steps[i];
+            log(`⏳ Step ${i+1}/${steps.length}: ${step.tool} — ${step.action}`, 'action');
+
+            try {
+                switch (step.tool) {
+                    case 'TEXT':
+                        const txtRes = await puter.ai.chat(step.prompt, { model: $('#chatModelSelect').value });
+                        lastResult = typeof txtRes === 'string' ? txtRes : txtRes.message?.content?.[0]?.text || '';
+                        log(`✅ Text: "${lastResult.substring(0, 200)}..."`, 'result');
+                        break;
+                    case 'IMAGE':
+                        const img = await puter.ai.txt2img(step.prompt, { model: $('#imgModelSelect').value });
+                        D.agentLog.appendChild(img);
+                        img.style.maxWidth = '280px';
+                        img.style.borderRadius = '10px';
+                        img.style.margin = '8px 0';
+                        S.lastGeneratedImage = img.src;
+                        lastResult = `[Image: "${step.prompt}"]`;
+                        log('✅ Image generated', 'result');
+                        break;
+                    case 'VIDEO':
+                        log('🎬 Video gen (may take minutes)...', 'thinking');
+                        const vid = await puter.ai.txt2vid(step.prompt, { model: $('#vidModelSelect').value, seconds: 6 });
+                        D.agentLog.appendChild(vid);
+                        vid.controls = true;
+                        vid.style.maxWidth = '380px';
+                        vid.style.borderRadius = '10px';
+                        vid.style.margin = '8px 0';
+                        lastResult = `[Video: "${step.prompt}"]`;
+                        log('✅ Video generated', 'result');
+                        break;
+                    case 'TTS':
+                        const audio = await puter.ai.txt2speech(step.prompt, { provider: 'openai' });
+                        D.ttsAudio.src = audio.src || URL.createObjectURL(audio);
+                        D.ttsAudio.style.display = 'block';
+                        D.ttsAudio.play();
+                        lastResult = `[TTS: "${step.prompt}"]`;
+                        log('✅ TTS played', 'result');
+                        break;
+                    default:
+                        const defRes = await puter.ai.chat(step.prompt, { model: 'gpt-5-nano' });
+                        lastResult = typeof defRes === 'string' ? defRes : defRes.message?.content?.[0]?.text || '';
+                        log(`✅ ${step.tool}: "${lastResult.substring(0, 150)}..."`, 'result');
+                }
+            } catch(err) {
+                log(`❌ Step ${i+1} failed: ${err.message}`, 'error');
+            }
+        }
+
+        log('🎉 Agent completed!', 'result');
+        log(`📌 Output: ${typeof lastResult === 'string' ? lastResult.substring(0, 300) : JSON.stringify(lastResult).substring(0, 300)}`, 'result');
+
+    } catch(err) {
+        log(`❌ Agent error: ${err.message}`, 'error');
+    }
+
+    S.agentRunning = false;
+}
+
+// ── Deploy Worker Agent ────────────────────
+async function deployWorkerAgent() {
+    if (!S.isSignedIn) {
+        toast('⚠ Please sign in first to deploy workers');
+        return;
+    }
+
+    toast('☁ Deploying worker...');
+    D.agentLog.innerHTML = '';
+
+    function log(msg, type='') {
+        const entry = document.createElement('div');
+        entry.className = `log-entry ${type} fade-in`;
+        entry.innerHTML = `<span style="color:var(--text2)">[${new Date().toLocaleTimeString()}]</span> ${msg}`;
+        D.agentLog.appendChild(entry);
+        D.agentLog.scrollTop = D.agentLog.scrollHeight;
+    }
+
+    try {
+        log('📝 Writing worker code...', 'thinking');
+
+        const workerCode = `
+            // Agent Worker API
+            router.get('/api/hello', async (event) => {
+                return { status: 'ok', message: 'Agent worker is running!', timestamp: Date.now() };
+            });
+
+            router.post('/api/agent', async (event) => {
+                const body = JSON.parse(event.body || '{}');
+                const task = body.task || 'Hello';
+
+                // Use Puter AI in worker context
+                const result = await puter.ai.chat(task, {
+                    model: 'gpt-5-nano',
+                    stream: false
+                });
+
+                const text = typeof result === 'string' ? result : result.message?.content?.[0]?.text || '';
+
+                return {
+                    success: true,
+                    task,
+                    result: text,
+                    model: 'gpt-5-nano'
+                };
+            });
+        `;
+
+        const workerFileName = `agent-worker-${Date.now()}.js`;
+        await puter.fs.write(workerFileName, workerCode);
+
+        log('☁ Deploying worker... (may take 10-30s)', 'action');
+        const workerName = `agent-api-${puter.randName()}`;
+        const deployment = await puter.workers.create(workerName, workerFileName);
+
+        S.deployedWorkerUrl = deployment.url;
+        log(`✅ Worker deployed!`, 'result');
+        log(`🔗 URL: ${deployment.url}`, 'result');
+        log(`📡 Test: ${deployment.url}/api/hello`, 'result');
+
+        // Test after delay
+        log('⏳ Waiting 6 seconds for propagation...', 'thinking');
+        setTimeout(async () => {
+            try {
+                const resp = await fetch(`${deployment.url}/api/hello`);
+                const data = await resp.json();
+                log(`✅ Worker test response: ${JSON.stringify(data)}`, 'result');
+            } catch(e) {
+                log(`⚠ Worker test failed (may still be deploying): ${e.message}`, 'error');
+            }
+        }, 6000);
+
+        toast('✅ Worker deployed successfully!');
+
+    } catch(err) {
+        log(`❌ Worker deployment failed: ${err.message}`, 'error');
+        toast('⚠ Deployment failed: ' + err.message);
+    }
+}
+
+// ═══════════ UTILITIES ═════════════════════
+function formatMarkdown(text) {
+    if (!text) return '';
+    return text
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g,'<em>$1</em>')
+        .replace(/`(.+?)`/g,'<code style="background:rgba(79,143,255,.15);padding:2px 5px;border-radius:3px;font-size:0.88em">$1</code>')
+        .replace(/```([\s\S]*?)```/g,'<pre style="background:rgba(0,0,0,.3);padding:12px;border-radius:8px;overflow-x:auto;font-size:0.82em">$1</pre>')
+        .replace(/\n/g,'<br>')
+        .replace(/\[(.*?)\]\((.*?)\)/g,'<a href="$2" target="_blank" style="color:var(--accent)">$1</a>');
+}
+
+function copyText(text) {
+    navigator.clipboard.writeText(text).then(()=>toast('📋 Copied!')).catch(()=>toast('⚠ Copy failed'));
+}
+
+// ── Restore chat UI ────────────────────────
+function restoreChatUI() {
+    if (S.chatHistory.length === 0) return;
+    D.chatMessages.innerHTML = '';
+    S.chatHistory.forEach(msg => addChatBubble(msg.role, msg.content));
+}
+restoreChatUI();
+
+// ═══════════ INITIALIZATION ════════════════
+(async function init() {
+    console.log('🚀 Puter AI Hub initializing...');
+
+    // Check auth
+    await checkAuth();
+
+    // Discover models (best effort)
+    setTimeout(discoverModels, 500);
+
+    // Load TTS voices if in voice panel
+    if (S.activePanel === 'voice') loadTTSVoices();
+
+    console.log('✅ Puter AI Hub ready!');
+    console.log('   Features: Chat | Image Gen | Video Gen | Image→Video | Files/OCR | Agent |');
+    console.log('             Worker Deployment | Voice Studio | TTS | STT | Voice Changer |');
+    console.log('             DeepThink | Web Search | Model Discovery | Auth');
+    console.log('   Powered by Puter — https://developer.puter.com');
+})();
+</script>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<div style="position:fixed;bottom:4px;right:10px;font-size:0.65rem;color:var(--text2);opacity:0.5;pointer-events:none;z-index:0">
+    Powered by <a href="https://developer.puter.com" style="color:var(--accent);pointer-events:all" target="_blank">Puter</a> — 500+ AI Models, Zero Backend
+</div>
+
+</body>
+</html>
